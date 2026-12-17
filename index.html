@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ventas de avena Lissi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --negro:#121211;
+    --negro-suave:#1E1D1B;
+    --cafe-oscuro:#3B2A20;
+    --cafe:#6D4C41;
+    --cafe-medio:#8D6E63;
+    --cafe-claro:#F3EFEA;
+    --verde:#2E7D32;
+    --verde-oscuro:#1B5E20;
+    --verde-claro:#E8F5E9;
+    --fondo:#F7F6F2;
+    --blanco:#FFFFFF;
+    --borde:#E2DDD5;
+    --texto:#242220;
+    --texto-suave:#6E6A65;
+    --rojo:#C62828;
+    --rojo-claro:#FDECEC;
+  }
+
+  *{box-sizing:border-box;font-family:'Inter', 'Segoe UI', system-ui, sans-serif;}
+  body{margin:0;background:var(--fondo);color:var(--texto);-webkit-font-smoothing:antialiased;}
+
+  /* ---- LOGIN ---- */
+  #loginScreen{
+    position:fixed;inset:0;
+    background:radial-gradient(circle at top right, #2A211C 0%, #121211 70%);
+    display:flex;align-items:center;justify-content:center;z-index:999;
+    padding:20px;
+  }
+  .login-box{
+    background:var(--blanco);padding:38px 34px;border-radius:14px;width:360px;
+    box-shadow:0 25px 50px rgba(0,0,0,.45);
+    border-top:4px solid var(--verde);
+  }
+  .login-box h2{
+    margin:0 0 24px;text-align:center;color:var(--negro);
+    font-size:20px;font-weight:700;letter-spacing:-0.3px;
+  }
+  .login-box label{
+    display:block;margin:14px 0 6px;font-size:12px;font-weight:600;
+    text-transform:uppercase;letter-spacing:0.5px;color:var(--cafe);
+  }
+  .login-box input,.login-box select{
+    width:100%;padding:11px 13px;border:1px solid var(--borde);border-radius:8px;
+    font-size:14px;background:#FAF9F6;color:var(--texto);transition:all 0.2s;
+  }
+  .login-box input:focus,.login-box select:focus{
+    outline:none;border-color:var(--verde);background:var(--blanco);
+    box-shadow:0 0 0 3px rgba(46,125,50,0.15);
+  }
+  .login-box button{
+    width:100%;margin-top:24px;padding:12px;background:var(--verde);
+    color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:15px;
+    font-weight:600;transition:background 0.2s;
+  }
+  .login-box button:hover{background:var(--verde-oscuro);}
+  .error{color:var(--rojo);font-size:13px;margin-top:12px;display:none;text-align:center;font-weight:500;}
+
+  /* ---- APP GENERAL ---- */
+  #app{display:none;}
+  header{
+    background:var(--negro);color:#fff;padding:16px 28px;
+    display:flex;justify-content:space-between;align-items:center;
+    border-bottom:3px solid var(--cafe);
+    box-shadow:0 4px 12px rgba(0,0,0,.12);
+  }
+  header h1{
+    font-size:19px;margin:0;font-weight:600;letter-spacing:-0.3px;
+    display:flex;align-items:center;gap:12px;
+  }
+  #userInfo{font-size:13px;display:flex;align-items:center;gap:16px;color:#D7CCC8;}
+  #logoutBtn{
+    background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.28);
+    padding:6px 14px;border-radius:6px;cursor:pointer;font-weight:500;
+    font-size:13px;transition:all 0.2s;
+  }
+  #logoutBtn:hover{background:var(--cafe);border-color:var(--cafe);}
+
+  /* ---- TABS ---- */
+  .tabs{
+    display:flex;background:var(--blanco);border-bottom:1px solid var(--borde);
+    padding:0 28px;overflow-x:auto;gap:6px;
+  }
+  .tab{
+    padding:15px 20px;cursor:pointer;font-weight:600;font-size:14px;
+    color:var(--texto-suave);border-bottom:3px solid transparent;
+    transition:all 0.2s;white-space:nowrap;
+  }
+  .tab:hover{color:var(--cafe);}
+  .tab.active{border-bottom-color:var(--verde);color:var(--negro);}
+  .tab-content{display:none;padding:28px;}
+  .tab-content.active{display:block;}
+
+  /* ---- CONTENEDORES TIPO EXCEL ---- */
+  .excel-container{
+    background:var(--blanco);border:1px solid var(--borde);border-radius:10px;
+    overflow:hidden;box-shadow:0 4px 16px rgba(18,18,17,0.04);
+    max-width:1180px;margin:0 auto 20px;
+  }
+  table.excel{width:100%;border-collapse:collapse;font-size:14px;}
+  table.excel th{
+    background:var(--cafe-oscuro);color:#F5F1EB;padding:13px 14px;
+    text-align:left;border-right:1px solid rgba(255,255,255,0.08);
+    font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.4px;
+  }
+  table.excel th:last-child{border-right:none;}
+  table.excel td{
+    padding:9px 14px;border-bottom:1px solid var(--borde);
+    border-right:1px solid #F0ECE6;vertical-align:middle;color:var(--texto);
+  }
+  table.excel td:last-child{border-right:none;}
+  table.excel tr:last-child td{border-bottom:none;}
+  table.excel tbody tr:hover{background:#FAF8F5;}
+
+  /* Inputs estilo celda limpia */
+  table.excel input, table.excel select{
+    width:100%;padding:8px 10px;border:1px solid transparent;border-radius:6px;
+    font-size:14px;background:transparent;transition:all 0.2s;font-family:inherit;color:var(--texto);
+  }
+  table.excel input:hover, table.excel select:hover{
+    background:#FAF8F5;border-color:var(--borde);
+  }
+  table.excel input:focus, table.excel select:focus{
+    background:var(--blanco);border-color:var(--verde);outline:none;
+    box-shadow:0 0 0 3px rgba(46,125,50,0.14);
+  }
+  table.excel input[type="number"]{text-align:right;font-variant-numeric:tabular-nums;}
+
+  /* Fila de Totales */
+  .fila-total{
+    background:var(--verde-claro);font-weight:700;font-size:15px;
+    color:var(--verde-oscuro);border-top:2px solid var(--verde);
+  }
+  .fila-total td{border-bottom:none;padding:15px 14px;color:var(--verde-oscuro);}
+  .total-monto{text-align:right;font-size:19px;font-weight:700;}
+
+  /* Etiquetas de celdas fijas */
+  .celda-label{
+    background:var(--cafe-claro)!important;font-weight:600!important;
+    color:var(--cafe-oscuro)!important;font-size:13px;width:24%;
+  }
+  .celda-label-verde{
+    background:var(--verde-claro)!important;font-weight:600!important;
+    color:var(--verde-oscuro)!important;font-size:13px;
+  }
+
+  /* Botones */
+  .btn-primario{
+    background:var(--verde);color:#fff;border:none;padding:13px 22px;
+    border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;width:100%;
+    margin-top:6px;transition:all 0.2s;max-width:1180px;
+    margin-left:auto;margin-right:auto;display:block;
+    box-shadow:0 4px 12px rgba(46,125,50,0.22);
+  }
+  .btn-primario:hover{background:var(--verde-oscuro);transform:translateY(-1px);}
+  .btn-agregar{
+    background:var(--blanco);color:var(--cafe);border:2px dashed var(--cafe-medio);
+    padding:11px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;
+    width:100%;margin:0 auto 20px;transition:all 0.2s;max-width:1180px;display:block;
+  }
+  .btn-agregar:hover{background:var(--cafe-claro);border-color:var(--cafe);}
+  .btn-borrar{
+    background:var(--rojo-claro);color:var(--rojo);border:none;border-radius:6px;
+    padding:6px 11px;cursor:pointer;font-weight:600;font-size:12px;transition:all 0.2s;
+  }
+  .btn-borrar:hover{background:#FADBD8;}
+  .btn-editar{
+    background:#EFEBE9;color:var(--cafe-oscuro);border:none;border-radius:6px;
+    padding:6px 11px;cursor:pointer;font-weight:600;font-size:12px;
+    margin-right:5px;transition:all 0.2s;
+  }
+  .btn-editar:hover{background:#D7CCC8;}
+  .btn-pagar{
+    background:var(--verde-claro);color:var(--verde-oscuro);border:1px solid #A5D6A7;
+    border-radius:6px;padding:6px 11px;cursor:pointer;font-weight:600;
+    font-size:12px;margin-right:5px;transition:all 0.2s;
+  }
+  .btn-pagar:hover{background:#C8E6C9;}
+
+  /* Historial y Resumen */
+  .historial-wrap{max-height:460px;overflow:auto;}
+  .resumen-historial{
+    max-width:1180px;margin:16px auto 0;display:flex;justify-content:space-between;
+    flex-wrap:wrap;gap:16px;background:var(--negro);padding:18px 24px;
+    border-radius:10px;font-weight:600;color:#fff;
+    box-shadow:0 6px 18px rgba(0,0,0,.12);
+  }
+  .resumen-item{font-size:14px;color:#E8E0D8;display:flex;align-items:center;gap:6px;}
+  .resumen-item strong{color:#fff;font-size:16px;}
+  .resumen-item.verde strong{color:#81C784;}
+  .resumen-item.rojo strong{color:#EF9A9A;}
+
+  .seccion-titulo{
+    max-width:1180px;margin:8px auto 14px;font-size:14px;font-weight:700;
+    color:var(--cafe-oscuro);text-transform:uppercase;letter-spacing:0.6px;
+    border-left:4px solid var(--verde);padding-left:10px;
+  }
+
+  /* Indicador de conexión */
+  #statusConexion{
+    font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600;
+    letter-spacing:0.3px;text-transform:uppercase;
+  }
+  .conectado{background:rgba(46,125,50,0.25);color:#A5D6A7;border:1px solid rgba(165,214,167,0.4);}
+  .desconectado{background:rgba(198,40,40,0.25);color:#EF9A9A;border:1px solid rgba(239,154,154,0.4);}
+
+  /* Badges */
+  .badge-credito{
+    background:#F3EFEA;color:var(--cafe-oscuro);border:1px solid #D7CCC8;
+    padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;
+    display:inline-block;
+  }
+  .badge-contado{
+    background:var(--verde-claro);color:var(--verde-oscuro);border:1px solid #A5D6A7;
+    padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;
+    display:inline-block;
+  }
+  .badge-pendiente{
+    background:var(--rojo-claro);color:var(--rojo);border:1px solid #F5B7B1;
+    padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;
+    display:inline-block;
+  }
+  .badge-pagado{
+    background:var(--verde-claro);color:var(--verde-oscuro);border:1px solid #A5D6A7;
+    padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;
+    display:inline-block;
+  }
+
+  /* Scrollbar minimalista */
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-track{background:#F0ECE6;}
+  ::-webkit-scrollbar-thumb{background:var(--cafe-medio);border-radius:4px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--cafe);}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <h2>🌾 Ventas de avena Lissi</h2>
+    <label>Usuario</label>
+    <input type="text" id="loginUser" placeholder="Ingrese su usuario">
+    <label>Contraseña</label>
+    <input type="password" id="loginPass" placeholder="Contraseña">
+    <label>Rol</label>
+    <select id="loginRol">
+      <option value="admin">Administrador</option>
+      <option value="cajero">Cajero</option>
+    </select>
+    <button onclick="login()">Ingresar al Sistema</button>
+    <div class="error" id="loginError">Credenciales incorrectas</div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+  <header>
+    <h1>🌾 Ventas de avena Lissi <span id="statusConexion" class="conectado">En línea</span></h1>
+    <div id="userInfo">
+      <span id="userName"></span>
+      <button id="logoutBtn" onclick="logout()">Salir</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="venta" onclick="switchTab('venta')">🛒 Ventas</div>
+    <div class="tab" data-tab="historial" onclick="switchTab('historial')">📊 Historial Ventas</div>
+    <div class="tab" data-tab="stock" onclick="switchTab('stock')">📦 Inventario</div>
+    <div class="tab" data-tab="usuarios" onclick="switchTab('usuarios')" id="tabBtnUsuarios" style="display:none;">👥 Usuarios</div>
+  </div>
+
+  <!-- ---- TAB VENTAS ---- -->
+  <div id="tab-venta" class="tab-content active">
+    
+    <!-- 1. TIPO DE COMPRA ARRIBA -->
+    <div class="excel-container">
+      <table class="excel">
+        <tbody>
+          <tr>
+            <td class="celda-label">Tipo de Compra:</td>
+            <td>
+              <select id="tipoPago" onchange="toggleCreditoFields()">
+                <option value="contado">💵 Al Contado</option>
+                <option value="cuotas">📝 A Cuotas</option>
+              </select>
+            </td>
+          </tr>
+          <tr id="filaCreditoCliente" style="display:none;">
+            <td class="celda-label" style="background:#F3EFEA;color:var(--cafe-oscuro);">Cliente (Cuotas):</td>
+            <td><input type="text" id="clienteCredito" placeholder="Nombre completo del cliente"></td>
+          </tr>
+          <tr id="filaCreditoPago" style="display:none;">
+            <td class="celda-label" style="background:#F3EFEA;color:var(--cafe-oscuro);">Fechas de Cobro / Pago:</td>
+            <td style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+              <label style="font-size:12px;font-weight:600;color:var(--cafe);">Cobro:</label>
+              <input type="date" id="fechaCobro" style="flex:1;min-width:130px;">
+              <label style="font-size:12px;font-weight:600;color:var(--cafe);">Pago:</label>
+              <input type="date" id="fechaPago" style="flex:1;min-width:130px;">
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 2. DETALLE DE PRODUCTOS -->
+    <div class="excel-container">
+      <table class="excel">
+        <thead>
+          <tr>
+            <th style="width:30%">Producto</th>
+            <th style="width:18%">Tipo de Venta</th>
+            <th style="width:12%">Cantidad</th>
+            <th style="width:15%">Precio (Bs.)</th>
+            <th style="width:15%">Subtotal</th>
+            <th style="width:10%;text-align:center;">Acción</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoVenta"></tbody>
+        <tfoot>
+          <tr class="fila-total">
+            <td colspan="4">TOTAL A PAGAR:</td>
+            <td class="total-monto" id="totalVenta">Bs. 0</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <button class="btn-agregar" onclick="agregarFila()">➕ Agregar otro producto a la venta</button>
+
+    <!-- 3. DETALLES ADICIONALES -->
+    <div class="excel-container">
+      <table class="excel">
+        <tr>
+          <td class="celda-label">Detalles (Opcional):</td>
+          <td><input type="text" id="detalleCompra" placeholder="Ej: Envío a domicilio, observaciones..."></td>
+        </tr>
+      </table>
+    </div>
+
+    <button class="btn-primario" onclick="confirmarVenta()">✅ Confirmar y Registrar Venta</button>
+  </div>
+
+  <!-- ---- TAB HISTORIAL VENTAS ---- -->
+  <div id="tab-historial" class="tab-content">
+    <div class="excel-container historial-wrap">
+      <table class="excel" id="tablaHistorial">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Fecha Venta</th>
+            <th>Cajero</th>
+            <th>Productos</th>
+            <th>Total</th>
+            <th>Pago</th>
+            <th>Cliente / Fechas</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="historialBody"></tbody>
+      </table>
+    </div>
+    <div class="resumen-historial">
+      <div class="resumen-item">Ingresos Totales: <strong id="totalHistorial">Bs. 0</strong></div>
+      <div class="resumen-item verde">Contado: <strong id="totalContado">Bs. 0</strong></div>
+      <div class="resumen-item rojo">A Cuotas Pendiente: <strong id="totalPendiente">Bs. 0</strong></div>
+    </div>
+  </div>
+
+  <!-- ---- TAB STOCK ---- -->
+  <div id="tab-stock" class="tab-content">
+    <div class="seccion-titulo">Estado Actual del Inventario</div>
+    <div class="excel-container">
+      <table class="excel">
+        <thead>
+          <tr>
+            <th style="width:30%">Producto</th>
+            <th style="width:20%">Stock Físico (kg)</th>
+            <th style="width:20%">Equivalente en Sacos</th>
+            <th style="width:15%">Estado</th>
+            <th style="width:15%">Ajustar (kg)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:600;">Avena Molida</td>
+            <td id="stock-fisico-avena" style="text-align:right;font-weight:600;">1000 kg</td>
+            <td id="stock-sacos-avena" style="text-align:right;">20 sacos (0 kg)</td>
+            <td id="estado-avena" style="color:var(--verde);font-weight:600;">✅ Óptimo</td>
+            <td><input type="number" id="input-stock-avena" value="1000" min="0" onchange="guardarStock('avena', this.value)"></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;">Afrecho Molido</td>
+            <td id="stock-fisico-afrecho" style="text-align:right;font-weight:600;">1000 kg</td>
+            <td id="stock-sacos-afrecho" style="text-align:right;">20 sacos (0 kg)</td>
+            <td id="estado-afrecho" style="color:var(--verde);font-weight:600;">✅ Óptimo</td>
+            <td><input type="number" id="input-stock-afrecho" value="1000" min="0" onchange="guardarStock('afrecho', this.value)"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="seccion-titulo">Historial de Modificaciones de Inventario</div>
+    <div class="excel-container historial-wrap">
+      <table class="excel">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Fecha y Hora</th>
+            <th>Usuario</th>
+            <th>Producto</th>
+            <th>Stock Anterior</th>
+            <th>Nuevo Stock</th>
+            <th>Cambio</th>
+          </tr>
+        </thead>
+        <tbody id="historialStockBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ---- TAB USUARIOS (Solo Admin) ---- -->
+  <div id="tab-usuarios" class="tab-content">
+    <div class="seccion-titulo">Gestión de Usuarios</div>
+    
+    <div class="excel-container" style="padding:18px;max-width:1180px;margin:0 auto 20px;">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="flex:1;min-width:160px;">
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;color:var(--cafe);">Nombre de Usuario</label>
+          <input type="text" id="newUser" style="width:100%;padding:10px;margin-top:5px;border:1px solid var(--borde);border-radius:6px;background:#FAF9F6;">
+        </div>
+        <div style="flex:1;min-width:160px;">
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;color:var(--cafe);">Contraseña</label>
+          <input type="password" id="newPass" style="width:100%;padding:10px;margin-top:5px;border:1px solid var(--borde);border-radius:6px;background:#FAF9F6;">
+        </div>
+        <div style="flex:1;min-width:160px;">
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;color:var(--cafe);">Rol</label>
+          <select id="newRol" style="width:100%;padding:10px;margin-top:5px;border:1px solid var(--borde);border-radius:6px;background:#FAF9F6;">
+            <option value="cajero">Cajero</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+        <button class="btn-primario" style="width:auto;margin:0;padding:10px 22px;" onclick="agregarUsuario()">Crear Usuario</button>
+      </div>
+    </div>
+
+    <div class="excel-container">
+      <table class="excel">
+        <thead>
+          <tr>
+            <th style="width:35%">Usuario</th>
+            <th style="width:25%">Rol</th>
+            <th style="width:40%">Acción</th>
+          </tr>
+        </thead>
+        <tbody id="tablaUsuariosBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================== CONFIGURACIÓN FIREBASE ================== */
+const FIREBASE_URL = "https://tienda-en-linea-de-avena-default-rtdb.firebaseio.com";
+
+/* ================== ESTADO GLOBAL ================== */
+let usuarioActual = null;
+let rolActual = null;
+let contadorFilas = 0;
+
+let precios = { avena: 200, afrecho: 200 };
+let stock   = { avena: 1000, afrecho: 1000 };
+let ventas  = [];
+let historialStock = [];
+let usuarios = [];
+
+const DEFAULT_USUARIOS = [
+  { user: 'admin1', pass: '123', rol: 'admin' },
+  { user: 'admin2', pass: '123', rol: 'admin' },
+  { user: 'cajero1', pass: '123', rol: 'cajero' },
+  { user: 'cajero2', pass: '123', rol: 'cajero' },
+  { user: 'cajero3', pass: '123', rol: 'cajero' },
+  { user: 'cajero4', pass: '123', rol: 'cajero' }
+];
+
+/* ================== FUNCIONES FIREBASE REST ================== */
+async function fbGet(path) {
+  try {
+    const res = await fetch(`${FIREBASE_URL}/${path}.json`);
+    if (!res.ok) throw new Error('Error de red');
+    return await res.json();
+  } catch (e) {
+    console.error("Error leyendo Firebase:", e);
+    actualizarEstadoConexion(false);
+    return null;
+  }
+}
+
+async function fbSet(path, data) {
+  try {
+    const res = await fetch(`${FIREBASE_URL}/${path}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error('Error al guardar');
+    actualizarEstadoConexion(true);
+    return true;
+  } catch (e) {
+    console.error("Error escribiendo Firebase:", e);
+    actualizarEstadoConexion(false);
+    alert("⚠️ No se pudo conectar con el servidor. Revisa tu internet.");
+    return false;
+  }
+}
+
+function actualizarEstadoConexion(ok) {
+  const el = document.getElementById('statusConexion');
+  if (!el) return;
+  if (ok) {
+    el.textContent = "En línea";
+    el.className = "conectado";
+  } else {
+    el.textContent = "Sin conexión";
+    el.className = "desconectado";
+  }
+}
+
+/* ================== SINCRONIZACIÓN EN TIEMPO REAL (SSE) ================== */
+function iniciarSincronizacion() {
+  cargarDatosIniciales().then(() => {
+    const eventSource = new EventSource(`${FIREBASE_URL}/.json`);
+    
+    eventSource.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data) aplicarDatosRemotos(data);
+      } catch(e) {
+        console.warn("Error procesando evento SSE", e);
+      }
+    };
+
+    eventSource.onerror = () => actualizarEstadoConexion(false);
+    eventSource.onopen = () => actualizarEstadoConexion(true);
+  });
+}
+
+async function cargarDatosIniciales() {
+  const data = await fbGet('');
+  if (data) {
+    aplicarDatosRemotos(data);
+  } else {
+    await inicializarDatosBase();
+  }
+}
+
+async function inicializarDatosBase() {
+  await fbSet('precios', { avena: 200, afrecho: 200 });
+  await fbSet('stock', { avena: 1000, afrecho: 1000 });
+  await fbSet('usuarios', DEFAULT_USUARIOS);
+  await fbSet('ventas', {});
+  await fbSet('historialStock', {});
+  cargarDatosIniciales();
+}
+
+function aplicarDatosRemotos(data) {
+  if (data.precios) precios = data.precios;
+  if (data.stock) stock = data.stock;
+  
+  usuarios = data.usuarios 
+    ? (Array.isArray(data.usuarios) ? data.usuarios : Object.values(data.usuarios))
+    : DEFAULT_USUARIOS;
+
+  ventas = data.ventas 
+    ? (Array.isArray(data.ventas) ? data.ventas : Object.values(data.ventas))
+    : [];
+
+  // Normalizar datos antiguos
+  ventas = ventas.map(v => ({
+    ...v,
+    tipoPago: (v.tipoPago === 'credito' ? 'cuotas' : (v.tipoPago || 'contado')),
+    estadoPago: v.estadoPago || 'Pagado',
+    cliente: v.cliente || '',
+    fechaCobro: v.fechaCobro || '',
+    fechaPago: v.fechaPago || ''
+  }));
+
+  historialStock = data.historialStock 
+    ? (Array.isArray(data.historialStock) ? data.historialStock : Object.values(data.historialStock))
+    : [];
+
+  if (usuarioActual) refrescarInterfaz();
+}
+
+function refrescarInterfaz() {
+  document.querySelectorAll('[id^="precio-"]').forEach(inp => {
+    const id = inp.id.split('-')[1];
+    const prod = document.getElementById(`prod-${id}`)?.value;
+    if (prod && inp.dataset.ultimoProd !== prod) {
+      inp.value = precios[prod];
+      inp.dataset.ultimoProd = prod;
+    }
+  });
+  renderStock();
+  renderHistorial();
+  renderHistorialStock();
+  renderUsuarios();
+}
+
+/* ================== LOGIN ================== */
+function login(){
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  const rol  = document.getElementById('loginRol').value;
+  const err  = document.getElementById('loginError');
+
+  const cuenta = usuarios.find(u => u.user === user && u.pass === pass && u.rol === rol);
+
+  if(cuenta){
+    usuarioActual = user;
+    rolActual = rol;
+    err.style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    
+    document.getElementById('userName').innerHTML = `${rol === 'admin' ? '👑' : '💼'} ${user} (${rol.toUpperCase()})`;
+    document.getElementById('tabBtnUsuarios').style.display = rol === 'admin' ? 'block' : 'none';
+
+    inicializarUI();
+  } else {
+    err.style.display = 'block';
+  }
+}
+
+function logout(){
+  usuarioActual = null;
+  rolActual = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  switchTab('venta');
+}
+
+/* ================== INICIALIZACIÓN UI ================== */
+function inicializarUI(){
+  if(document.querySelectorAll('#cuerpoVenta tr').length === 0) agregarFila();
+  
+  renderStock();
+  renderHistorial();
+  renderHistorialStock();
+  renderUsuarios();
+  toggleCreditoFields();
+  
+  const esAdmin = rolActual === 'admin';
+  document.getElementById('input-stock-avena').disabled = !esAdmin;
+  document.getElementById('input-stock-afrecho').disabled = !esAdmin;
+  document.getElementById('input-stock-avena').style.background = esAdmin ? '#fff' : '#F3EFEA';
+  document.getElementById('input-stock-afrecho').style.background = esAdmin ? '#fff' : '#F3EFEA';
+}
+
+/* ================== CUOTAS: MOSTRAR/OCULTAR CAMPOS ================== */
+function toggleCreditoFields() {
+  const tipo = document.getElementById('tipoPago').value;
+  const mostrar = tipo === 'cuotas';
+  
+  document.getElementById('filaCreditoCliente').style.display = mostrar ? '' : 'none';
+  document.getElementById('filaCreditoPago').style.display = mostrar ? '' : 'none';
+}
+
+/* ================== VENTAS ================== */
+function agregarFila() {
+  contadorFilas++;
+  const id = contadorFilas;
+  const tbody = document.getElementById('cuerpoVenta');
+  
+  const tr = document.createElement('tr');
+  tr.id = `fila-${id}`;
+  tr.innerHTML = `
+    <td>
+      <select id="prod-${id}" onchange="actualizarFila(${id})">
+        <option value="avena">Avena Molida</option>
+        <option value="afrecho">Afrecho Molido</option>
+      </select>
+    </td>
+    <td>
+      <select id="medida-${id}" onchange="actualizarFila(${id})">
+        <option value="1">Kilogramos (kg)</option>
+        <option value="50">Saco (50 kg)</option>
+      </select>
+    </td>
+    <td><input type="number" id="cant-${id}" value="0" min="0" oninput="actualizarFila(${id})"></td>
+    <td><input type="number" id="precio-${id}" value="" min="0" oninput="actualizarFila(${id})"></td>
+    <td style="text-align:right;font-weight:600;color:var(--verde-oscuro);" id="sub-${id}">Bs. 0</td>
+    <td style="text-align:center;"><button class="btn-borrar" onclick="eliminarFila(${id})">✖</button></td>
+  `;
+  tbody.appendChild(tr);
+  actualizarFila(id);
+}
+
+function eliminarFila(id) {
+  const fila = document.getElementById(`fila-${id}`);
+  if(fila) fila.remove();
+  calcularTotalGeneral();
+}
+
+function actualizarFila(id) {
+  const prodSelect = document.getElementById(`prod-${id}`);
+  if(!prodSelect) return;
+
+  const prod = prodSelect.value;
+  const medida = Number(document.getElementById(`medida-${id}`).value);
+  const cant = Number(document.getElementById(`cant-${id}`).value) || 0;
+  const inputPrecio = document.getElementById(`precio-${id}`);
+
+  if (inputPrecio.value === "" || inputPrecio.value == null) inputPrecio.value = precios[prod];
+  
+  if (inputPrecio.dataset.ultimoProd !== prod) {
+    inputPrecio.value = precios[prod];
+    inputPrecio.dataset.ultimoProd = prod;
+  }
+
+  const pesoReal = cant * medida;
+  const subtotal = pesoReal * Number(inputPrecio.value);
+  
+  document.getElementById(`sub-${id}`).textContent = `Bs. ${subtotal}`;
+  calcularTotalGeneral();
+}
+
+function calcularTotalGeneral() {
+  let total = 0;
+  document.querySelectorAll('#cuerpoVenta tr').forEach(fila => {
+    const id = fila.id.split('-')[1];
+    const subtotalTexto = document.getElementById(`sub-${id}`).textContent;
+    total += Number(subtotalTexto.replace('Bs. ', '')) || 0;
+  });
+  document.getElementById('totalVenta').textContent = `Bs. ${total}`;
+}
+
+document.addEventListener('input', function(e) {
+  if(e.target.id && e.target.id.startsWith('precio-')) {
+    const id = e.target.id.split('-')[1];
+    const prod = document.getElementById(`prod-${id}`).value;
+    precios[prod] = Number(e.target.value) || 0;
+    fbSet('precios', precios);
+  }
+});
+
+async function confirmarVenta(){
+  const filas = document.querySelectorAll('#cuerpoVenta tr');
+  if(filas.length === 0) return alert('No hay productos.');
+
+  let totalVenta = 0;
+  let productosVendidos = [];
+  let stockRequerido = { avena: 0, afrecho: 0 };
+
+  for(let fila of filas) {
+    const id = fila.id.split('-')[1];
+    const prod = document.getElementById(`prod-${id}`).value;
+    const medida = Number(document.getElementById(`medida-${id}`).value);
+    const cant = Number(document.getElementById(`cant-${id}`).value) || 0;
+    const precioUnitario = Number(document.getElementById(`precio-${id}`).value) || 0;
+    
+    if(cant > 0) {
+      const pesoReal = cant * medida;
+      stockRequerido[prod] += pesoReal;
+      totalVenta += (pesoReal * precioUnitario);
+      const nombreProd = prod === 'avena' ? 'Avena' : 'Afrecho';
+      productosVendidos.push(`${nombreProd}: ${pesoReal}kg`);
+    }
+  }
+
+  if(productosVendidos.length === 0) return alert('Debes ingresar cantidad.');
+  if(stockRequerido.avena > stock.avena) return alert(`Stock insuficiente AVENA. Disp: ${stock.avena}kg`);
+  if(stockRequerido.afrecho > stock.afrecho) return alert(`Stock insuficiente AFRECHO. Disp: ${stock.afrecho}kg`);
+
+  const tipoPago = document.getElementById('tipoPago').value;
+  const cliente = document.getElementById('clienteCredito').value.trim();
+  const fechaCobro = document.getElementById('fechaCobro').value;
+  const fechaPago = document.getElementById('fechaPago').value;
+
+  if (tipoPago === 'cuotas') {
+    if (!cliente) return alert('Debe ingresar el nombre del cliente para venta A Cuotas.');
+    if (!fechaCobro || !fechaPago) return alert('Debe seleccionar Fecha de Cobro y Fecha de Pago.');
+  }
+
+  const nuevaVenta = {
+    id: Date.now(),
+    fecha: new Date().toLocaleString(),
+    usuario: usuarioActual,
+    productos: productosVendidos.join(' | '),
+    total: totalVenta,
+    detalle: document.getElementById('detalleCompra').value.trim(),
+    tipoPago: tipoPago,
+    estadoPago: tipoPago === 'contado' ? 'Pagado' : 'Pendiente',
+    cliente: tipoPago === 'cuotas' ? cliente : '',
+    fechaCobro: tipoPago === 'cuotas' ? fechaCobro : '',
+    fechaPago: tipoPago === 'cuotas' ? fechaPago : ''
+  };
+
+  stock.avena -= stockRequerido.avena;
+  stock.afrecho -= stockRequerido.afrecho;
+  ventas.push(nuevaVenta);
+
+  await fbSet('ventas', ventas);
+  await fbSet('stock', stock);
+
+  document.getElementById('cuerpoVenta').innerHTML = '';
+  contadorFilas = 0;
+  agregarFila();
+  document.getElementById('detalleCompra').value = '';
+  document.getElementById('tipoPago').value = 'contado';
+  document.getElementById('clienteCredito').value = '';
+  document.getElementById('fechaCobro').value = '';
+  document.getElementById('fechaPago').value = '';
+  toggleCreditoFields();
+
+  renderStock();
+  renderHistorial();
+  alert(`✅ Venta registrada.\nTotal: Bs. ${totalVenta}\nPago: ${tipoPago === 'cuotas' ? 'A CUOTAS' : 'AL CONTADO'}`);
+}
+
+/* ================== STOCK ================== */
+async function guardarStock(prod, valor) {
+  if (rolActual !== 'admin') {
+    alert("Solo los administradores pueden modificar el stock.");
+    renderStock();
+    return;
+  }
+
+  const stockAnterior = stock[prod];
+  const nuevoStock = Math.max(0, Number(valor) || 0);
+  
+  if (stockAnterior === nuevoStock) return;
+
+  stock[prod] = nuevoStock;
+  historialStock.push({
+    fecha: new Date().toLocaleString(),
+    usuario: usuarioActual,
+    producto: prod === 'avena' ? 'Avena Molida' : 'Afrecho Molido',
+    stockAnterior: stockAnterior,
+    nuevoStock: nuevoStock,
+    cambio: nuevoStock - stockAnterior
+  });
+
+  await fbSet('stock', stock);
+  await fbSet('historialStock', historialStock);
+  
+  renderStock();
+  renderHistorialStock();
+}
+
+function renderStock() {
+  ['avena', 'afrecho'].forEach(prod => {
+    const input = document.getElementById(`input-stock-${prod}`);
+    if (input && document.activeElement !== input) input.value = stock[prod];
+    document.getElementById(`stock-fisico-${prod}`).textContent = `${stock[prod]} kg`;
+    
+    const sacos = Math.floor(stock[prod] / 50);
+    const sobrante = stock[prod] % 50;
+    document.getElementById(`stock-sacos-${prod}`).textContent = `${sacos} sacos (${sobrante} kg)`;
+    
+    const alerta = document.getElementById(`estado-${prod}`);
+    if(stock[prod] < 100) {
+      alerta.textContent = '⚠️ Bajo';
+      alerta.style.color = '#C62828';
+    } else {
+      alerta.textContent = '✅ Óptimo';
+      alerta.style.color = '#2E7D32';
+    }
+  });
+}
+
+function renderHistorialStock() {
+  const tbody = document.getElementById('historialStockBody');
+  tbody.innerHTML = '';
+
+  const historialOrdenado = [...historialStock].reverse();
+
+  historialOrdenado.forEach((h, i) => {
+    const signo = h.cambio > 0 ? '+' : '';
+    const colorCambio = h.cambio > 0 ? '#2E7D32' : '#C62828';
+    
+    tbody.innerHTML += `
+      <tr>
+        <td>${historialOrdenado.length - i}</td>
+        <td>${h.fecha}</td>
+        <td>${h.usuario}</td>
+        <td style="font-weight:600;">${h.producto}</td>
+        <td style="text-align:right;">${h.stockAnterior} kg</td>
+        <td style="text-align:right;font-weight:600;">${h.nuevoStock} kg</td>
+        <td style="text-align:right;color:${colorCambio};font-weight:700;">${signo}${h.cambio} kg</td>
+      </tr>
+    `;
+  });
+
+  if(historialOrdenado.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#9E9A95;padding:18px;">No hay modificaciones registradas.</td></tr>`;
+  }
+}
+
+/* ================== HISTORIAL VENTAS ================== */
+function renderHistorial() {
+  const tbody = document.getElementById('historialBody');
+  tbody.innerHTML = '';
+  
+  let totalGeneral = 0;
+  let totalContado = 0;
+  let totalPendiente = 0;
+
+  ventas.forEach((v, i) => {
+    totalGeneral += v.total;
+    
+    if (v.tipoPago === 'contado') {
+      totalContado += v.total;
+    } else if (v.estadoPago === 'Pendiente') {
+      totalPendiente += v.total;
+    }
+
+    const badgePago = v.tipoPago === 'cuotas'
+      ? `<span class="badge-credito">📝 A Cuotas</span>`
+      : `<span class="badge-contado">💵 Contado</span>`;
+
+    const infoCliente = v.tipoPago === 'cuotas'
+      ? `<b style="color:var(--cafe-oscuro);">${v.cliente || 'Sin nombre'}</b><br><small style="color:var(--texto-suave);">Cobro: ${v.fechaCobro || '—'} | Pago: ${v.fechaPago || '—'}</small>`
+      : '—';
+
+    const badgeEstado = v.estadoPago === 'Pagado'
+      ? `<span class="badge-pagado">✅ Pagado</span>`
+      : `<span class="badge-pendiente">⏳ Pendiente</span>`;
+
+    const btnPagar = (v.tipoPago === 'cuotas' && v.estadoPago === 'Pendiente')
+      ? `<button class="btn-pagar" onclick="marcarPagado(${v.id})">💵 Cobrar</button>`
+      : '';
+
+    const btnBorrar = `<button class="btn-borrar" onclick="borrarVenta(${v.id})">Borrar</button>`;
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${i+1}</td>
+        <td style="white-space:nowrap;color:var(--texto-suave);font-size:13px;">${v.fecha}</td>
+        <td>${v.usuario}</td>
+        <td style="font-weight:600;">${v.productos}</td>
+        <td style="color:var(--verde-oscuro);font-weight:700;white-space:nowrap;">Bs. ${v.total}</td>
+        <td>${badgePago}</td>
+        <td>${infoCliente}</td>
+        <td>${badgeEstado}</td>
+        <td style="white-space:nowrap;">${btnPagar} ${btnBorrar}</td>
+      </tr>
+    `;
+  });
+
+  if (ventas.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#9E9A95;padding:20px;">No hay ventas registradas.</td></tr>`;
+  }
+
+  document.getElementById('totalHistorial').textContent = 'Bs. ' + totalGeneral;
+  document.getElementById('totalContado').textContent = 'Bs. ' + totalContado;
+  document.getElementById('totalPendiente').textContent = 'Bs. ' + totalPendiente;
+}
+
+async function marcarPagado(id) {
+  const venta = ventas.find(v => v.id === id);
+  if (!venta) return;
+
+  if (!confirm(`¿Confirmar cobro de Bs. ${venta.total} al cliente ${venta.cliente}?`)) return;
+
+  venta.estadoPago = 'Pagado';
+  await fbSet('ventas', ventas);
+  renderHistorial();
+  alert('✅ Venta marcada como PAGADA.');
+}
+
+async function borrarVenta(id) {
+  if(rolActual !== 'admin') return alert('Solo el administrador puede borrar ventas.');
+  if(!confirm('¿Seguro que deseas borrar esta venta?')) return;
+  
+  ventas = ventas.filter(v => v.id !== id);
+  await fbSet('ventas', ventas);
+  renderHistorial();
+}
+
+/* ================== USUARIOS ================== */
+function renderUsuarios() {
+  const tbody = document.getElementById('tablaUsuariosBody');
+  tbody.innerHTML = '';
+
+  usuarios.forEach(u => {
+    const esAdminStr = u.rol === 'admin' ? '👑 Administrador' : '💼 Cajero';
+    const btnEditar = `<button class="btn-editar" onclick="cambiarClave('${u.user}')">🔑 Cambiar Clave</button>`;
+    const btnBorrar = u.user === usuarioActual 
+      ? `<span style="color:#9E9A95;font-size:12px;">(Sesión actual)</span>` 
+      : `<button class="btn-borrar" onclick="borrarUsuario('${u.user}')">Borrar</button>`;
+
+    tbody.innerHTML += `
+      <tr>
+        <td style="font-weight:600;">${u.user}</td>
+        <td>${esAdminStr}</td>
+        <td>${btnEditar} ${btnBorrar}</td>
+      </tr>
+    `;
+  });
+}
+
+async function agregarUsuario() {
+  const user = document.getElementById('newUser').value.trim();
+  const pass = document.getElementById('newPass').value.trim();
+  const rol = document.getElementById('newRol').value;
+
+  if(!user || !pass) return alert('Debes llenar usuario y contraseña.');
+  if(usuarios.find(u => u.user === user)) return alert('Ese nombre de usuario ya existe.');
+
+  usuarios.push({ user, pass, rol });
+  await fbSet('usuarios', usuarios);
+
+  document.getElementById('newUser').value = '';
+  document.getElementById('newPass').value = '';
+  
+  renderUsuarios();
+  alert('Usuario creado exitosamente.');
+}
+
+async function borrarUsuario(user) {
+  if(user === usuarioActual) return alert('No puedes borrarte a ti mismo.');
+  if(!confirm(`¿Seguro que deseas eliminar al usuario "${user}"?`)) return;
+
+  usuarios = usuarios.filter(u => u.user !== user);
+  await fbSet('usuarios', usuarios);
+  renderUsuarios();
+}
+
+async function cambiarClave(user) {
+  const nuevaClave = prompt(`Ingresa la NUEVA contraseña para el usuario "${user}":`);
+  
+  if (nuevaClave === null) return;
+  if (nuevaClave.trim() === '') return alert('La contraseña no puede estar vacía.');
+
+  const index = usuarios.findIndex(u => u.user === user);
+  if (index !== -1) {
+    usuarios[index].pass = nuevaClave.trim();
+    await fbSet('usuarios', usuarios);
+    renderUsuarios();
+    alert(`✅ Contraseña actualizada para ${user}.`);
+  }
+}
+
+/* ================== TABS ================== */
+function switchTab(nombre) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelector(`.tab[data-tab="${nombre}"]`).classList.add('active');
+  document.getElementById('tab-' + nombre).classList.add('active');
+  
+  if(nombre === 'historial') renderHistorial();
+  if(nombre === 'stock') { renderStock(); renderHistorialStock(); }
+  if(nombre === 'usuarios') renderUsuarios();
+}
+
+/* ================== INICIO ================== */
+iniciarSincronizacion();
+</script>
+</body>
+</html>
